@@ -18,6 +18,7 @@ A note is a Markdown file that is not in a git repo. It needs no marker.
 
 - Markdown in a repo belongs to the repo: READMEs, changelogs, plans. `p` and
   `t` do not show it.
+- One exception: the hub of a project that is a repo (see Projects).
 - The first `#` heading is the title. If there is no heading, the file name
   is the title.
 
@@ -41,8 +42,10 @@ hub, the way into the project:
 ```
 
 - The code of a project goes in the project folder, in its own repo.
-- A project that is only a repo has no hub. Its tasks go in `projects.md`,
-  or put the repo in a folder: `camera/camera/`.
+- A project can be the repo itself. Its hub has the same place and name:
+  `camera/camera.md`. Keep it out of git with a line `/camera.md` in
+  `.git/info/exclude`: that file is local, so the repo's `.gitignore` stays
+  as it is.
 - A tool that serves many projects is a project of its own.
 - A folder in a project can be a project too.
 - If the order matters, put a number first: `1-research/`.

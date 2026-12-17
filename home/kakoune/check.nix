@@ -33,6 +33,7 @@ pkgs.runCommand "kakoune-check"
     printf 'x\n' > Projects/top.txt
     printf 'body\n' > Projects/loose.md
     printf -- '- [ ] in a repo\n' > Projects/camera/repo/README.md
+    printf -- '- [ ] repo hub\n' > Projects/camera/repo/repo.md
     printf -- '- [ ] archived\n' > Projects/.archive/old.md
     timeout 60 kak -ui dummy -e '
       try %{
@@ -45,7 +46,7 @@ pkgs.runCommand "kakoune-check"
     grep -qi error projects-debug.txt && { cat projects-debug.txt; fail "projects: errors in *debug*"; }
     [ "$(sed -n 4p Projects/camera/camera.md)" = "- [ ] it's two" ] || fail "add-task: not after the last open task"
     [ "$(cat Projects/projects.md)" = "- [ ] none" ] || fail "add-task: projects.md fallback"
-    [ "$(p notes | cut -f1 | tr '\n' ' ')" = "Camera loose projects " ] || fail "p notes: $(p notes)"
-    [ "$(p boards | cut -f1 | tr '\n' ' ')" = "Camera projects " ] || fail "p boards: $(p boards)"
+    [ "$(p notes | cut -f1 | tr '\n' ' ')" = "Camera repo loose projects " ] || fail "p notes: $(p notes)"
+    [ "$(p boards | cut -f1 | tr '\n' ' ')" = "Camera repo projects " ] || fail "p boards: $(p boards)"
     touch $out
   ''

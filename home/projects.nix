@@ -31,18 +31,20 @@ let
       cd "$root"
       editor=''${EDITOR:-kak}
 
-      # Markdown files outside git repos. fd skips hidden paths (.archive) and
-      # symlinks (CLAUDE.md). --no-ignore-vcs: an ignored repo is still a repo.
+      # Markdown files outside git repos, and REPO/REPO.md: the hub of a project
+      # that is a repo. fd skips hidden paths (.archive) and symlinks (CLAUDE.md).
+      # --no-ignore-vcs: an ignored repo is still a repo.
       notes() {
         {
           fd -H --no-ignore-vcs --prune -g .git | sed 's|\.git/*$||; s|^|R |'
-          fd -t f -e md | sed 's|^|N |'
+          fd -t f -e md --no-ignore-vcs | sed 's|^|N |'
         } | perl -lne '
           my ($k, $p) = split / /, $_, 2;
           if ($k eq "R") { $r{$p} = 1 if length $p; next }
           my ($d, $in) = ($p, 0);
           while ($d =~ s{[^/]+/?$}{} and length $d) { $in = 1, last if $r{$d} }
-          print $p unless $in;
+          my ($hub) = $p =~ m{^((?:.*/)?([^/]+)/)\2\.md$};
+          print $p if !$in or defined $hub && $d eq $hub;
         ' | sort
       }
 
