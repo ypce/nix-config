@@ -1,0 +1,2 @@
+# Options are grouped by feature, not in one programs = { } block.
+disabled = [ "repeated_keys" ]

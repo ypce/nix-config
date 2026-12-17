@@ -1,0 +1,90 @@
+;; Home row mods for Colemak (set as the macOS input source).
+;; Kanata sees physical QWERTY key positions, so:
+;;   physical a s d f  -> Colemak a r s t  -> hold: cmd opt shift ctrl
+;;   physical j k l ;  -> Colemak n e i o  -> hold: ctrl shift opt cmd
+;; f5 (mic key) sends f18, the dictation key in home/dictate.nix.
+
+(defcfg
+  process-unmapped-keys yes
+  concurrent-tap-hold yes
+  macos-dev-names-include ("Apple Internal Keyboard / Trackpad")
+)
+
+(defsrc
+  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+  u i
+  caps a s d f h j k l ;
+  m ,
+  fn
+)
+
+;; Chords (physical keys, resolved before layers):
+;;   physical m+, -> Colemak m+, -> space
+;;   physical u+i -> Colemak l+u -> backspace
+(defchordsv2
+  (m ,) spc 35 first-release ()
+  (u i) bspc 35 first-release ()
+)
+
+(defvar
+  tap-time 200
+  hold-time 250
+
+  ;; Physical positions; pressing another key on the SAME hand while a
+  ;; mod key is held resolves it as a tap early, so fast same-hand rolls
+  ;; don't misfire as modifiers.
+  left-hand-keys (
+    q w e r t
+    a s d f g
+    z x c v b
+  )
+  right-hand-keys (
+    y u i o p
+    h j k l ;
+    n m , . /
+  )
+)
+
+(defalias
+  a (tap-hold-release-keys $tap-time $hold-time a lmet $left-hand-keys)
+  s (tap-hold-release-keys $tap-time $hold-time s lalt $left-hand-keys)
+  d (tap-hold-release-keys $tap-time $hold-time d lsft $left-hand-keys)
+  f (tap-hold-release-keys $tap-time $hold-time f lctl $left-hand-keys)
+  j (tap-hold-release-keys $tap-time $hold-time j rctl $right-hand-keys)
+  k (tap-hold-release-keys $tap-time $hold-time k rsft $right-hand-keys)
+  l (tap-hold-release-keys $tap-time $hold-time l ralt $right-hand-keys)
+  ; (tap-hold-release-keys $tap-time $hold-time ; rmet $right-hand-keys)
+
+  ;; Caps lock: tap = esc, hold = nav layer (Colemak hnei -> arrows).
+  cap (tap-hold $tap-time $hold-time esc (layer-while-held nav))
+
+  ;; Kanata's virtual keyboard isn't an Apple keyboard, so macOS won't turn
+  ;; F1-F12 into media keys. Do it here; hold fn for the real F-keys.
+  ;; fn is still sent so globe-key shortcuts keep working.
+  fn (multi fn (layer-while-held fkeys))
+)
+
+(deflayer base
+  brdn brup mctl lpad f18  blup prev pp   next mute vold volu
+  u i
+  @cap @a @s @d @f h @j @k @l @;
+  m ,
+  @fn
+)
+
+;; Home row mods stay active here so shift/opt/cmd + arrows work.
+(deflayer nav
+  brdn brup mctl lpad bldn blup prev pp   next mute vold volu
+  _ _
+  _ @a @s @d @f left down up rght _
+  _ _
+  _
+)
+
+(deflayer fkeys
+  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+  _ _
+  _ _ _ _ _ _ _ _ _ _
+  _ _
+  _
+)
