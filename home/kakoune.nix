@@ -297,7 +297,7 @@ in
       hook global WinSetOption filetype=markdown %{
           md-window-off
           hook -once -always -group md-off window WinSetOption filetype=(?!markdown).* md-window-off
-          add-highlighter window/wrap wrap -word -indent -width 100
+          add-highlighter window/wrap wrap -word -indent -width 120
           lsp-inlay-code-lenses-enable window
           lsp-inlay-hints-enable window
 
