@@ -249,22 +249,25 @@ in
 
       # Both pipe the buffer, so unsaved edits show; relative image paths won't.
       define-command md-preview -docstring 'Render the buffer as HTML in the browser' %{
-          execute-keys -draft '%<a-|>pandoc -s -f gfm --metadata pagetitle="$kak_bufname" -H ${mdPreviewCss} -o "$TMPDIR/kak-md-preview.html" && open "$TMPDIR/kak-md-preview.html"<ret>'
+          execute-keys -draft '%<a-|>${getExe pkgs.pandoc} -s -f gfm --metadata pagetitle="$kak_bufname" -H ${mdPreviewCss} -o "$TMPDIR/kak-md-preview.html" && open "$TMPDIR/kak-md-preview.html"<ret>'
       }
       # The pane zooms itself; q quits glow and closes it.
       define-command md-glow -docstring 'Render the buffer with glow in a zoomed Rex pane' %{
-          execute-keys -draft '%<a-|>cat > "$TMPDIR/kak-md-preview.md" && rex split -b "$REX_BLOCK" -- sh -c "rex zoom --on; glow -p \"\$TMPDIR/kak-md-preview.md\"" >/dev/null<ret>'
+          evaluate-commands %sh{ [ -n "$REX_BLOCK" ] || echo "fail 'md-glow needs Rex: use the HTML preview'" }
+          execute-keys -draft '%<a-|>cat > "$TMPDIR/kak-md-preview.md" && rex split -b "$REX_BLOCK" -- sh -c "rex zoom --on; ${getExe pkgs.glow} -p \"\$TMPDIR/kak-md-preview.md\"" >/dev/null<ret>'
       }
 
-      map global user <space> ':find-file<ret>' -docstring 'Find a file: recent, then here'
+      map global user f ':find-file<ret>' -docstring 'Find a file: recent, then here'
       map global user z ':find-directory<ret>' -docstring 'Go to a directory (zoxide)'
       map global user d '!printf %s "$(date +%F)"<ret>' -docstring 'Insert the date (YYYY-MM-DD)'
       map global user / ':grep ' -docstring 'Search the files (ripgrep)'
       map global user o ':lsp-goto-document-symbol<ret>' -docstring 'Go to a heading or symbol'
       map global user l ':enter-user-mode lsp<ret>' -docstring 'LSP mode'
       map global user w ':wrap-toggle<ret>' -docstring 'Turn soft wrap on or off'
-      map global user m ':md-preview<ret>' -docstring 'Preview Markdown in the browser'
-      map global user M ':md-glow<ret>' -docstring 'Preview Markdown with glow, full screen'
+      declare-user-mode preview
+      map global user m ':enter-user-mode preview<ret>' -docstring 'Preview Markdown'
+      map global preview h ':md-preview<ret>' -docstring 'HTML in the browser'
+      map global preview g ':md-glow<ret>' -docstring 'glow, full screen'
       map global user t ':toggle-task<ret>' -docstring 'Check or uncheck a task'
       map global user y '<a-|>pbcopy<ret>' -docstring 'Copy to the clipboard'
       map global user p '<a-!>pbpaste<ret>' -docstring 'Paste after from the clipboard'
@@ -353,6 +356,13 @@ in
       hook global BufWritePre .*(?<!\.md)(?<!\.markdown)(?<!\.diff)(?<!\.patch) %{
           try %{ execute-keys -draft '%s\h+$<ret>d' }
       }
+
+      # On save only where one style is universal: nixfmt, gofmt (gopls).
+      # Python on request: `format`.
+      hook global BufSetOption filetype=nix %{ set-option buffer formatcmd ${getExe pkgs.nixfmt} }
+      hook global BufSetOption filetype=python %{ set-option buffer formatcmd '${getExe pkgs.ruff} format -' }
+      hook global BufWritePre .*\.nix %{ try %{ format-buffer } }
+      hook global BufWritePre .*\.go %{ try %{ lsp-formatting-sync } }
 
       # Git diff in the margin, git repos only.
       hook global BufOpenFile .* %{

@@ -96,6 +96,7 @@ In `kak`:
 - `add-task` (`space a`) adds a task to the hub of the project you are in,
   else to `projects.md`.
 - `toggle-task` (`space t`) checks a task or clears it.
+- `space n` then `p` or `g`: the same as `p` and `pg`, without leaving `kak`.
 
 There is no index. `p` and `t` look at the files each time they start.
 

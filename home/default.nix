@@ -21,6 +21,7 @@
     fd
     gopls
     jq
+    nixd
     p7zip
     pyright
     python3Packages.python-lsp-server

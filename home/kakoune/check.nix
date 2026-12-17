@@ -38,6 +38,7 @@ pkgs.runCommand "kakoune-check"
       try %{
         edit Projects/camera/sub/code.txt; add-task it'"'"'s two
         edit Projects/top.txt; add-task none
+        note-grep one
       } catch %{ echo -debug "error: %val{error}" }
       buffer *debug*; write projects-debug.txt
       kill!' || fail "projects: kak timed out"

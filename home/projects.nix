@@ -190,5 +190,35 @@ in
     }
 
     map global user a ':add-task<ret>' -docstring 'Add a task to this project'
+
+    define-command note-find -docstring 'Open a note by title' %{
+        prompt -menu -shell-script-candidates %{
+            ${getExe p} notes | awk -F'\t' '{ print $1 "  ·  " $2 }'
+        } 'note: ' %{
+            evaluate-commands %sh{
+                q="'"
+                f=$HOME/Projects/''${kak_text##*  ·  }
+                printf "edit -existing -- '%s'\n" "$(printf %s "$f" | sed "s/$q/$q$q/g")"
+            }
+        }
+    }
+    define-command note-grep -params 0.. -docstring 'note-grep [text]: search the notes' %{
+        evaluate-commands %sh{
+            if [ $# -eq 0 ]; then
+                echo "prompt 'notes: ' %{ note-grep %val{text} }"
+                exit
+            fi
+            q="'"
+            quote() { printf " '%s'" "$(printf %s "$1" | sed "s/$q/$q$q/g")"; }
+            printf 'grep -e'
+            quote "$*"
+            ${getExe p} notes | cut -f2 | while IFS= read -r f; do quote "$HOME/Projects/$f"; done
+        }
+    }
+
+    declare-user-mode notes
+    map global user n ':enter-user-mode notes<ret>' -docstring 'Notes'
+    map global notes p ':note-find<ret>' -docstring 'Pick a note by title'
+    map global notes g ':note-grep<ret>' -docstring 'Search the notes'
   '';
 }
